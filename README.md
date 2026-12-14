@@ -4,6 +4,16 @@
   <img src="docs/charlinho.gif" alt="O Charlinho, mascote do painel, animado em cada fase do Spec Kit: dormindo, farejando a ideia, tirando dúvidas, desenhando o plano, conferindo tarefas, correndo na implementação, latindo quando precisa de você, empilhando containers e comemorando a entrega" width="540">
 </p>
 
+<p align="center">
+  <img src="docs/prints/quadro.png" alt="Quadro do painel com as specs por fase e o Charlinho correndo na implementação" width="880">
+</p>
+
+| Detalhe da spec e comandos do Claude Code | Aba Git (tema claro) |
+| --- | --- |
+| <img src="docs/prints/detalhe.png" alt="Detalhe de uma spec: situação, próximo passo, botões dos comandos /speckit e commits" width="430"> | <img src="docs/prints/git.png" alt="Aba Git: branch atual, push e pull pendentes, linha do tempo de commits ligada às specs" width="430"> |
+
+> Os prints usam um projeto de demonstração (Loja Aurora), gerado por `npm run prints`.
+
 Painel local para acompanhar e controlar as specs de projetos que usam
 [GitHub Spec Kit](https://github.com/github/spec-kit). Lê `specs/NNN-nome/` e
 `.specify/` direto do disco, sem banco (Node 20+). Única dependência:
@@ -188,15 +198,21 @@ O painel dirige o Claude Code (`claude -p` em stream-json bidirecional,
 - `CLAUDE_BIN` muda o executável (padrão `claude`).
 
 
-### Regerar o GIF do README
+### Regerar as mídias
 
 `docs/charlinho.gif` é gravado das animações reais do Charlinho (Phaser) num
 Chrome sem janela:
 
 ```bash
 npm install
-npm run gif          # CHROME=/caminho/do/chrome se não estiver no lugar padrão do macOS
+npm run gif          # docs/charlinho.gif (README)
+npm run prints       # docs/prints/*.png, com um projeto de demonstração
+npm run video        # midia/charlinho-linkedin.mp4: 1080x1080, ~30 s, com som (fora do git)
 ```
+
+Todos usam o Chrome sem janela (`CHROME=/caminho/do/chrome` se não estiver no
+lugar padrão do macOS). O vídeo é regravado com o `avconvert` do macOS num MP4
+comum, aceito pelas redes sociais.
 
 ## Segurança
 
@@ -211,3 +227,7 @@ não exponha a porta fora da máquina.
 ```bash
 npm test
 ```
+
+## Licença
+
+[MIT](LICENSE).

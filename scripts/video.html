@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vídeo do Charlinho</title>
+<style>body { margin: 0; background: #0b0d14; } #palco { width: 720px; height: 440px; position: absolute; left: -2000px; }</style>
+<script src="/vendor/phaser.min.js"></script>
+</head>
+<body>
+<div id="palco"></div>
+<script type="module">
+// Vídeo quadrado (1080x1080) do Charlinho para redes sociais, com o som real das animações.
+// Usado por scripts/gerar-video.mjs.
+import { criarCharlinho } from '/charlinho.js';
+import { Sons } from '/sons.js';
+
+const T = 1080;
+const FONTE = '-apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
+const ROTEIRO = [
+  ['dormindo', '#94a3b8', 'Sem specs', 'Dorme até chegar trabalho'],
+  ['especificada', '#a78bfa', 'Especificada', 'Fareja a ideia e vira spec'],
+  ['clarificada', '#38bdf8', 'Clarificada', 'Tira as dúvidas com você'],
+  ['planejada', '#fbbf24', 'Planejada', 'Desenha o plano técnico'],
+  ['tarefas', '#2dd4bf', 'Tarefas geradas', 'Confere item a item'],
+  ['implementando', '#60a5fa', 'Em implementação', 'Corre tarefa por tarefa'],
+  ['aguardando', '#fb7185', 'Aguardando você', 'Late quando o Claude precisa de você'],
+  ['docker', '#22d3ee', 'Containers', 'Empilha os containers que sobem'],
+  ['implementada', '#34d399', 'Implementada', 'Comemora a entrega!'],
+];
+const FINAL = ['implementada', '#7c5cff', 'Código aberto', 'github.com/juniorperfoll/charlinho-spec-studio'];
+
+function tipoSuportado() {
+  for (const [tipo, ext] of [['video/mp4;codecs=avc1.640028,mp4a.40.2', 'mp4'], ['video/mp4', 'mp4'], ['video/webm;codecs=vp9,opus', 'webm'], ['video/webm', 'webm']]) {
+    if (MediaRecorder.isTypeSupported(tipo)) return { tipo, ext };
+  }
+  throw new Error('MediaRecorder sem formato suportado');
+}
+
+window.gravar = async ({ msPorFase = 2800, msFinal = 3800 } = {}) => {
+  const sons = new Sons();
+  sons.ligado = true;
+  sons.desbloquear();
+  sons.abrirJanela(1e9);
+  const charlinho = criarCharlinho(document.querySelector('#palco'), { sons });
+  const jogo = charlinho.jogo;
+  await new Promise((r) => (jogo.isBooted ? r() : jogo.events.once('ready', r)));
+  await new Promise((r) => setTimeout(r, 400));
+
+  const tela = document.createElement('canvas');
+  tela.width = T;
+  tela.height = T;
+  tela.style.cssText = 'position: fixed; left: 0; top: 0; width: 540px; height: 540px;';
+  document.body.appendChild(tela);
+  const g = tela.getContext('2d');
+  let passo = ROTEIRO[0];
+  let indice = 0;
+  let inicioPasso = performance.now();
+
+  let faixaVideo = null;
+  let ultimoQuadro = 0;
+  const desenhar = () => {
+    const [, cor, rotulo, texto] = passo;
+    const agora = performance.now();
+    g.fillStyle = '#0b0d14';
+    g.fillRect(0, 0, T, T);
+    const luz1 = g.createRadialGradient(180, 120, 0, 180, 120, 620);
+    luz1.addColorStop(0, '#7c5cff40');
+    luz1.addColorStop(1, '#7c5cff00');
+    g.fillStyle = luz1;
+    g.fillRect(0, 0, T, T);
+    const luz2 = g.createRadialGradient(T - 120, T - 80, 0, T - 120, T - 80, 600);
+    luz2.addColorStop(0, '#22d3ee30');
+    luz2.addColorStop(1, '#22d3ee00');
+    g.fillStyle = luz2;
+    g.fillRect(0, 0, T, T);
+    const luzFase = g.createRadialGradient(T / 2 - 60, 500, 20, T / 2 - 60, 500, 520);
+    luzFase.addColorStop(0, cor + '30');
+    luzFase.addColorStop(1, cor + '00');
+    g.fillStyle = luzFase;
+    g.fillRect(0, 0, T, T);
+
+    // título
+    g.textAlign = 'center';
+    g.font = `800 66px ${FONTE}`;
+    const largTitulo = g.measureText('Charlinho Spec Studio').width;
+    const grad = g.createLinearGradient(T / 2 - largTitulo / 2, 0, T / 2 + largTitulo / 2, 0);
+    grad.addColorStop(0, '#f8fafc');
+    grad.addColorStop(0.42, '#f8fafc');
+    grad.addColorStop(0.43, '#a78bfa');
+    grad.addColorStop(1, '#22d3ee');
+    g.fillStyle = grad;
+    g.fillText('Charlinho Spec Studio', T / 2, 118);
+    g.font = `500 30px ${FONTE}`;
+    g.fillStyle = '#94a3b8';
+    g.fillText('para o GitHub Spec Kit  ·  com Claude Code', T / 2, 166);
+
+    // palco do Charlinho
+    g.drawImage(jogo.canvas, 40, 200, 1000, 611);
+
+    // legenda com entrada suave
+    const t = Math.min(1, (agora - inicioPasso) / 350);
+    const y = 868 + (1 - t) * 18;
+    g.globalAlpha = t;
+    g.font = `700 32px ${FONTE}`;
+    const largChip = g.measureText(rotulo).width + 48;
+    g.fillStyle = cor + '2e';
+    g.strokeStyle = cor;
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.roundRect(T / 2 - largChip / 2, y - 44, largChip, 58, 29);
+    g.fill();
+    g.stroke();
+    g.fillStyle = cor;
+    g.fillText(rotulo, T / 2, y - 4);
+    g.font = `600 ${passo === FINAL ? 30 : 40}px ${FONTE}`;
+    g.fillStyle = '#f1f5f9';
+    g.fillText(texto, T / 2, y + 66);
+    g.globalAlpha = 1;
+
+    // progresso
+    const total = ROTEIRO.length;
+    const largura = 44;
+    const x0 = T / 2 - (total * (largura + 10) - 10) / 2;
+    ROTEIRO.forEach(([, c], i) => {
+      g.fillStyle = i < indice || passo === FINAL ? c : i === indice ? c : '#2a3042';
+      g.globalAlpha = i === indice && passo !== FINAL ? 1 : i < indice || passo === FINAL ? 0.75 : 1;
+      g.beginPath();
+      g.roundRect(x0 + i * (largura + 10), 1010, largura, 8, 4);
+      g.fill();
+    });
+    g.globalAlpha = 1;
+    // Captura manual: em Chrome sem janela o captureStream automático congela.
+    if (faixaVideo && agora - ultimoQuadro >= 1000 / 30 - 2) {
+      ultimoQuadro = agora;
+      faixaVideo.requestFrame();
+    }
+  };
+  jogo.events.on('postrender', desenhar);
+
+  const { tipo, ext } = tipoSuportado();
+  const fluxo = tela.captureStream(0);
+  faixaVideo = fluxo.getVideoTracks()[0];
+  let comSom = false;
+  if (sons.ctx && sons.ctx.state === 'running') {
+    const destino = sons.ctx.createMediaStreamDestination();
+    const compressor = sons.ctx.createDynamicsCompressor();
+    sons.mestre.connect(compressor).connect(destino);
+    destino.stream.getAudioTracks().forEach((faixa) => fluxo.addTrack(faixa));
+    comSom = true;
+  }
+  const gravador = new MediaRecorder(fluxo, { mimeType: tipo, videoBitsPerSecond: 6_000_000, audioBitsPerSecond: 128_000 });
+  const pedacos = [];
+  gravador.ondataavailable = (e) => e.data.size && pedacos.push(e.data);
+  const parou = new Promise((r) => (gravador.onstop = r));
+  gravador.start(1000);
+
+  const mudar = (p, i) => {
+    passo = p;
+    indice = i;
+    inicioPasso = performance.now();
+  };
+  for (const [i, p] of ROTEIRO.entries()) {
+    mudar(p, i);
+    const [fase] = p;
+    if (fase === 'implementando') {
+      charlinho.definir(fase, { progresso: 10 });
+      setTimeout(() => charlinho.definir(fase, { progresso: 45 }), msPorFase * 0.35);
+      setTimeout(() => charlinho.definir(fase, { progresso: 85 }), msPorFase * 0.7);
+    } else if (fase === 'docker') {
+      const s = (e) => ['banco', 'api', 'auth'].map((servico, k) => ({ servico, estado: e[k] }));
+      charlinho.definir(fase, { servicos: s(['pendente', 'pendente', 'pendente']) });
+      [['iniciando', 'pendente', 'pendente'], ['saudavel', 'iniciando', 'pendente'], ['saudavel', 'rodando', 'iniciando'], ['saudavel', 'rodando', 'saudavel']]
+        .forEach((e, k) => setTimeout(() => charlinho.definir(fase, { servicos: s(e) }), 300 + k * msPorFase * 0.2));
+    } else {
+      charlinho.definir(fase);
+    }
+    await new Promise((r) => setTimeout(r, msPorFase));
+  }
+  mudar(FINAL, ROTEIRO.length);
+  charlinho.definir('implementada');
+  await new Promise((r) => setTimeout(r, msFinal));
+  gravador.stop();
+  await parou;
+  charlinho.destruir();
+  const blob = new Blob(pedacos, { type: tipo });
+  const base64 = await new Promise((r) => {
+    const leitor = new FileReader();
+    leitor.onload = () => r(String(leitor.result).split(';base64,')[1]);
+    leitor.readAsDataURL(blob);
+  });
+  return { ext, tipo, comSom, base64, pedacos: pedacos.length };
+};
+window.gravadorPronto = true;
+</script>
+</body>
+</html>

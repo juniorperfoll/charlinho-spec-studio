@@ -10,12 +10,15 @@
   "scripts": {
     "start": "node src/servidor.js",
     "test": "node --test test/*.test.js",
-    "gif": "node --experimental-websocket --no-warnings scripts/gerar-gif.mjs"
+    "gif": "node --experimental-websocket --no-warnings scripts/gerar-gif.mjs",
+    "video": "node --experimental-websocket --no-warnings scripts/gerar-video.mjs",
+    "prints": "node --experimental-websocket --no-warnings scripts/gerar-prints.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"
   },
   "devDependencies": {
     "gifenc": "^1.0.3"
-  }
+  },
+  "license": "MIT"
 }
