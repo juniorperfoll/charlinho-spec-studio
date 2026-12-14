@@ -228,6 +228,10 @@ não exponha a porta fora da máquina.
 npm test
 ```
 
+## Contribuir
+
+Contribuições são bem-vindas! Veja o [guia de contribuição](CONTRIBUTING.md).
+
 ## Licença
 
 [MIT](LICENSE).
