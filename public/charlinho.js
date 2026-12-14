@@ -641,5 +641,6 @@ export function criarCharlinho(elemento, { sons = null } = {}) {
   return {
     definir: (fase, opcoes) => cena.definir(fase, opcoes),
     destruir: () => jogo.destroy(true),
+    jogo,
   };
 }

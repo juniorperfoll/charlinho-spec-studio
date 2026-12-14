@@ -1,5 +1,9 @@
 # Charlinho Spec Studio — para o GitHub Spec Kit
 
+<p align="center">
+  <img src="docs/charlinho.gif" alt="O Charlinho, mascote do painel, animado em cada fase do Spec Kit: dormindo, farejando a ideia, tirando dúvidas, desenhando o plano, conferindo tarefas, correndo na implementação, latindo quando precisa de você, empilhando containers e comemorando a entrega" width="540">
+</p>
+
 Painel local para acompanhar e controlar as specs de projetos que usam
 [GitHub Spec Kit](https://github.com/github/spec-kit). Lê `specs/NNN-nome/` e
 `.specify/` direto do disco, sem banco (Node 20+). Única dependência:
@@ -183,6 +187,16 @@ O painel dirige o Claude Code (`claude -p` em stream-json bidirecional,
   avisa quando a spec escolhida não é a ativa. O painel não troca de branch.
 - `CLAUDE_BIN` muda o executável (padrão `claude`).
 
+
+### Regerar o GIF do README
+
+`docs/charlinho.gif` é gravado das animações reais do Charlinho (Phaser) num
+Chrome sem janela:
+
+```bash
+npm install
+npm run gif          # CHROME=/caminho/do/chrome se não estiver no lugar padrão do macOS
+```
 
 ## Segurança
 

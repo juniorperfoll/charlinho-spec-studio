@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gravador do Charlinho</title>
+<style>body { margin: 0; background: #0b0d14; } #palco { width: 720px; height: 440px; }</style>
+<script src="/vendor/phaser.min.js"></script>
+</head>
+<body>
+<div id="palco"></div>
+<script type="module">
+// Grava as animações reais do Charlinho num GIF (usado por scripts/gerar-gif.mjs).
+import { criarCharlinho } from '/charlinho.js';
+import { GIFEncoder, quantize, applyPalette } from '/vendor/gifenc.esm.js';
+
+const ESCALA = 0.75;
+const L = Math.round(720 * ESCALA);
+const A = Math.round((440 + 56) * ESCALA);
+const QUADRO_MS = 100;
+
+const ROTEIRO = [
+  ['dormindo', '#94a3b8', 'Sem specs', 'dorme até chegar trabalho'],
+  ['especificada', '#a78bfa', 'Especificada', 'fareja a ideia'],
+  ['clarificada', '#38bdf8', 'Clarificada', 'tira as dúvidas'],
+  ['planejada', '#fbbf24', 'Planejada', 'desenha o plano'],
+  ['tarefas', '#2dd4bf', 'Tarefas geradas', 'confere item a item'],
+  ['implementando', '#60a5fa', 'Em implementação', 'corre tarefa por tarefa'],
+  ['aguardando', '#fb7185', 'Aguardando você', 'late quando o Claude precisa de você'],
+  ['docker', '#22d3ee', 'Containers', 'empilha os containers que sobem'],
+  ['implementada', '#34d399', 'Implementada', 'comemora a entrega'],
+];
+
+window.gravar = async ({ msPorFase = 2400 } = {}) => {
+  const charlinho = criarCharlinho(document.querySelector('#palco'));
+  const jogo = charlinho.jogo;
+  await new Promise((r) => (jogo.isBooted ? r() : jogo.events.once('ready', r)));
+  await new Promise((r) => setTimeout(r, 300));
+
+  const tela = document.createElement('canvas');
+  tela.width = L;
+  tela.height = A;
+  const g = tela.getContext('2d', { willReadFrequently: true });
+  const gif = GIFEncoder();
+  let atual = ROTEIRO[0];
+  let ultimo = 0;
+  let paleta = null;
+  let quadros = 0;
+
+  const desenhar = () => {
+    const [, cor, rotulo, texto] = atual;
+    g.fillStyle = '#0b0d14';
+    g.fillRect(0, 0, L, A);
+    const brilho = g.createRadialGradient(L * 0.42, A * 0.5, 10, L * 0.42, A * 0.5, L * 0.55);
+    brilho.addColorStop(0, cor + '33');
+    brilho.addColorStop(1, '#0b0d1400');
+    g.fillStyle = brilho;
+    g.fillRect(0, 0, L, A);
+    g.drawImage(jogo.canvas, 0, 0, L, 440 * ESCALA);
+    // legenda
+    const y = 440 * ESCALA + 6;
+    g.font = '600 15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
+    const largura = g.measureText(rotulo).width + 26;
+    g.fillStyle = cor + '26';
+    g.strokeStyle = cor;
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.roundRect(16, y, largura, 28, 14);
+    g.fill();
+    g.stroke();
+    g.fillStyle = cor;
+    g.fillText(rotulo, 29, y + 19);
+    g.fillStyle = '#e2e8f0';
+    g.font = '15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
+    g.fillText(texto, 16 + largura + 12, y + 19);
+  };
+
+  jogo.events.on('postrender', () => {
+    const agora = performance.now();
+    if (agora - ultimo < QUADRO_MS - 4) return;
+    ultimo = agora;
+    desenhar();
+    const { data } = g.getImageData(0, 0, L, A);
+    if (!paleta || quadros % 24 === 0) paleta = quantize(data, 256);
+    gif.writeFrame(applyPalette(data, paleta), L, A, { palette: paleta, delay: QUADRO_MS });
+    quadros++;
+  });
+
+  for (const passo of ROTEIRO) {
+    atual = passo;
+    const [fase] = passo;
+    if (fase === 'implementando') {
+      charlinho.definir(fase, { progresso: 10 });
+      setTimeout(() => charlinho.definir(fase, { progresso: 45 }), msPorFase * 0.35);
+      setTimeout(() => charlinho.definir(fase, { progresso: 85 }), msPorFase * 0.7);
+    } else if (fase === 'docker') {
+      const s = (e) => ['banco', 'api', 'auth'].map((servico, i) => ({ servico, estado: e[i] }));
+      charlinho.definir(fase, { servicos: s(['pendente', 'pendente', 'pendente']) });
+      [['iniciando', 'pendente', 'pendente'], ['saudavel', 'iniciando', 'pendente'], ['saudavel', 'rodando', 'iniciando'], ['saudavel', 'rodando', 'saudavel']]
+        .forEach((e, i) => setTimeout(() => charlinho.definir(fase, { servicos: s(e) }), 300 + i * msPorFase * 0.2));
+    } else {
+      charlinho.definir(fase);
+    }
+    await new Promise((r) => setTimeout(r, msPorFase));
+  }
+  gif.finish();
+  charlinho.destruir();
+  const bytes = gif.bytes();
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { quadros, base64: btoa(bin) };
+};
+window.gravadorPronto = true;
+</script>
+</body>
+</html>

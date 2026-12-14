@@ -9,9 +9,13 @@
   },
   "scripts": {
     "start": "node src/servidor.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "gif": "node --experimental-websocket --no-warnings scripts/gerar-gif.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "gifenc": "^1.0.3"
   }
 }
