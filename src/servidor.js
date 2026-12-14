@@ -339,7 +339,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   process.on('SIGINT', sair);
   process.on('SIGTERM', sair);
   servidor.listen(porta, '127.0.0.1', () => {
-    console.log(`Painel Spec Kit em http://localhost:${porta}`);
+    console.log(`Charlinho Spec Studio em http://localhost:${porta}`);
     projetos.lista.forEach((p) => console.log(`  • ${p.nome}: ${p.caminho}`));
     if (projetos.lista.length === 0) console.log('  Nenhum projeto ainda: adicione pela interface (botão Projetos).');
   });

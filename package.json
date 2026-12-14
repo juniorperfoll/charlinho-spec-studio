@@ -1,7 +1,7 @@
 {
-  "name": "speckit-painel",
+  "name": "charlinho-spec-studio",
   "version": "0.1.0",
-  "description": "Painel local para acompanhar e controlar specs e status de projetos GitHub Spec Kit",
+  "description": "Charlinho Spec Studio — para o GitHub Spec Kit: painel local para acompanhar e controlar specs e status de projetos GitHub Spec Kit",
   "type": "module",
   "private": true,
   "engines": {

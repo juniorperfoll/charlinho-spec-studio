@@ -28,7 +28,7 @@ export function mostrarSplash({ projeto, sons, aoTerminar = () => {} }) {
   const el = $('#splash');
   el.hidden = false;
   el.classList.remove('saindo');
-  $('#splashProjeto').textContent = projeto?.nome ? `apresentando · ${projeto.nome}` : '';
+  $('#splashProjeto').textContent = `para o GitHub Spec Kit${projeto?.nome ? ` · ${projeto.nome}` : ''}`;
   $('#splashEntrar').hidden = true;
   $('#splashPassos').innerHTML = ROTEIRO.map(([, cor]) => `<li style="--c: var(${cor})"></li>`).join('');
   const dica = () => ($('#splashDica').hidden = !sons?.ligado || sons.ctx?.state === 'running');

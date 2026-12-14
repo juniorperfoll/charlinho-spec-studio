@@ -90,7 +90,7 @@ function atualizarContador() {
   const el = $('#contadorPendentes');
   el.hidden = pendentes === 0;
   el.textContent = pendentes;
-  document.title = `${pendentes ? `(${pendentes}) ` : ''}Painel Spec Kit`;
+  document.title = `${pendentes ? `(${pendentes}) ` : ''}Charlinho Spec Studio`;
 }
 
 function abrirLista() {

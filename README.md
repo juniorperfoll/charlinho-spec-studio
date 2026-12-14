@@ -1,4 +1,4 @@
-# Painel Spec Kit
+# Charlinho Spec Studio — para o GitHub Spec Kit
 
 Painel local para acompanhar e controlar as specs de projetos que usam
 [GitHub Spec Kit](https://github.com/github/spec-kit). Lê `specs/NNN-nome/` e
