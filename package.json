@@ -1,0 +1,17 @@
+{
+  "name": "speckit-painel",
+  "version": "0.1.0",
+  "description": "Painel local para acompanhar e controlar specs e status de projetos GitHub Spec Kit",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/servidor.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  }
+}

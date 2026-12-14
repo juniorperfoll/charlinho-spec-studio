@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Painel Spec Kit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237c5cff'/%3E%3Cg fill='white'%3E%3Cellipse cx='16' cy='20' rx='6' ry='5'/%3E%3Ccircle cx='9' cy='13' r='2.6'/%3E%3Ccircle cx='13.5' cy='9' r='2.6'/%3E%3Ccircle cx='18.5' cy='9' r='2.6'/%3E%3Ccircle cx='23' cy='13' r='2.6'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilo.css">
+  <script>
+    // Aplica o tema antes de desenhar, para não piscar.
+    (() => {
+      const t = localStorage.getItem('tema');
+      if (t === 'claro' || t === 'escuro') document.documentElement.dataset.tema = t;
+    })();
+  </script>
+  <script src="vendor/phaser.min.js" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <span class="logo" id="logo" role="button" tabindex="0" title="Rever a apresentação do Charlinho">
+        <svg viewBox="0 0 32 32"><g fill="currentColor"><ellipse cx="16" cy="20" rx="6" ry="5"/><circle cx="9" cy="13" r="2.6"/><circle cx="13.5" cy="9" r="2.6"/><circle cx="18.5" cy="9" r="2.6"/><circle cx="23" cy="13" r="2.6"/></g></svg>
+      </span>
+      <div>
+        <h1>Spec Kit <span>Studio</span></h1>
+        <small>com Charlinho</small>
+      </div>
+    </div>
+    <select id="projeto" class="seletor" aria-label="Projeto"></select>
+    <button class="botao" id="abrirProjetos" title="Adicionar, renomear ou remover projetos">Projetos</button>
+    <div class="espaco"></div>
+    <div class="alternador" role="tablist">
+      <button data-visao="quadro" class="ativo">Quadro</button>
+      <button data-visao="lista">Lista</button>
+      <button data-visao="git">Git <span id="contadorGit" class="contador-git" hidden></span></button>
+    </div>
+    <div class="tema" role="group" aria-label="Tema da interface">
+      <button data-tema="auto" title="Automático (segue o sistema)" aria-label="Tema automático"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+      <button data-tema="claro" title="Claro" aria-label="Tema claro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button data-tema="escuro" title="Escuro" aria-label="Tema escuro"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+    <button class="botao" id="abrirDocker" hidden title="Containers Docker do projeto"><i class="ponto-docker"></i><span>Containers</span></button>
+    <button class="botao" id="abrirSessoes">Sessões <span id="contadorPendentes" class="contador" hidden></span></button>
+    <button class="botao primario" id="novaSpec">+ Nova spec</button>
+    <span id="aoVivo" class="ao-vivo" title="Atualização automática"><i></i>ao vivo</span>
+  </header>
+
+  <section class="hero">
+    <div class="hero-palco" id="charlinho" aria-label="Charlinho, o mascote, animado conforme a fase da spec"></div>
+    <button id="botaoSom" class="hero-som" type="button" aria-pressed="true" title="Ligar ou desligar os sons do Charlinho">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><g class="ondas" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18.5 7a7 7 0 0 1 0 10"/></g><path class="mudo" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>som</span>
+    </button>
+    <div class="hero-texto">
+      <div class="hero-rotulo"><span id="heroFase" class="chip-fase">—</span><span id="heroSpec" class="hero-spec"></span></div>
+      <p id="heroFala" class="hero-fala">Carregando…</p>
+      <div id="heroAcoes" class="hero-acoes"></div>
+      <ol id="trilha" class="trilha" aria-label="Fases do Spec Kit"></ol>
+      <div id="infoProjeto" class="info"></div>
+    </div>
+    <div id="resumo" class="resumo"></div>
+  </section>
+
+  <main id="conteudo"></main>
+
+  <aside id="detalhe" class="detalhe" hidden>
+    <button class="fechar" id="fecharDetalhe" aria-label="Fechar">×</button>
+    <div id="corpoDetalhe"></div>
+  </aside>
+
+  <aside id="console" class="console" hidden>
+    <header class="console-topo">
+      <div>
+        <div class="num" id="consoleSub"></div>
+        <strong id="consoleTitulo"></strong>
+      </div>
+      <span id="consoleEstado" class="estado"></span>
+      <button class="botao" id="consoleInterromper">Interromper</button>
+      <button class="botao" id="consoleEncerrar">Encerrar</button>
+      <button class="fechar" id="fecharConsole" aria-label="Fechar">×</button>
+    </header>
+    <div id="consoleEventos" class="console-eventos"></div>
+    <form id="consoleForm" class="console-form">
+      <textarea id="consoleTexto" rows="2" placeholder="Responda ou envie um comando (/speckit-...). Ctrl+Enter envia."></textarea>
+      <button class="botao primario" type="submit">Enviar</button>
+    </form>
+  </aside>
+
+  <dialog id="dialogoSessoes" class="dialogo-lista">
+    <header><strong>Sessões do Claude Code</strong><button data-fechar aria-label="Fechar">×</button></header>
+    <div id="listaSessoes"></div>
+  </dialog>
+
+  <dialog id="dialogoComando" class="dialogo-lista">
+    <header><strong id="tituloComando">Executar comando</strong><button data-fechar aria-label="Fechar">×</button></header>
+    <form id="formComando" class="form-comando"></form>
+  </dialog>
+
+  <dialog id="dialogoProjetos" class="dialogo-projetos">
+    <header><strong>Projetos acompanhados</strong><button data-fechar aria-label="Fechar">×</button></header>
+    <div class="projetos-corpo">
+      <ul id="listaProjetos" class="lista-projetos"></ul>
+
+      <h3>Adicionar pelo caminho</h3>
+      <form id="formProjeto" class="form-projeto">
+        <input name="caminho" type="text" placeholder="/Users/voce/Projetos/meu-projeto  ou  ~/Projetos/meu-projeto" required>
+        <input name="nome" type="text" placeholder="Nome (opcional)">
+        <button class="botao primario">Adicionar</button>
+      </form>
+
+      <h3>Inicializar o Spec Kit numa pasta</h3>
+      <form id="formInit" class="form-init">
+        <div class="linha">
+          <label class="opcao-radio"><input type="radio" name="modo" value="existente" checked> Pasta/repositório existente</label>
+          <label class="opcao-radio"><input type="radio" name="modo" value="nova"> Criar pasta nova</label>
+        </div>
+        <div class="linha">
+          <input name="caminho" type="text" placeholder="~/Projetos/meu-repositorio" required>
+          <input name="nome" type="text" placeholder="nome-da-nova-pasta" hidden>
+        </div>
+        <div class="linha">
+          <label>Agente <select name="integracao"></select></label>
+          <label>Scripts <select name="script"><option value="sh">sh (macOS/Linux)</option><option value="ps">PowerShell</option></select></label>
+          <label>Numeração <select name="numeracao"><option value="sequential">001, 002…</option><option value="timestamp">data e hora</option></select></label>
+        </div>
+        <div class="linha">
+          <label class="opcao-radio"><input type="checkbox" name="git" checked> Criar repositório git se não houver</label>
+          <label class="opcao-radio"><input type="checkbox" name="adicionar" checked> Adicionar ao painel ao terminar</label>
+        </div>
+        <div id="initSituacao" class="init-situacao" hidden></div>
+        <div class="linha fim">
+          <span id="initCli" class="init-cli"></span>
+          <button class="botao primario" id="initBotao">Inicializar Spec Kit</button>
+        </div>
+        <pre id="initLog" class="init-log" hidden></pre>
+      </form>
+
+      <h3>Descobrir projetos Spec Kit numa pasta</h3>
+      <form id="formDescobrir" class="form-projeto">
+        <input name="base" type="text" list="basesSugeridas" placeholder="Pasta onde procurar, ex.: ~/Projetos" required>
+        <datalist id="basesSugeridas"></datalist>
+        <button class="botao">Procurar</button>
+      </form>
+      <ul id="listaDescobertos" class="lista-projetos"></ul>
+    </div>
+  </dialog>
+
+  <dialog id="dialogoCommit" class="dialogo-commit">
+    <header><strong id="tituloCommit"></strong><button id="fecharCommit" aria-label="Fechar">×</button></header>
+    <div id="corpoCommit" class="corpo-commit"></div>
+  </dialog>
+
+  <dialog id="visualizador">
+    <header><strong id="tituloArquivo"></strong><button id="fecharArquivo" aria-label="Fechar">×</button></header>
+    <pre id="textoArquivo"></pre>
+  </dialog>
+
+  <div id="splash" class="splash" hidden>
+    <div class="splash-conteudo">
+      <div class="splash-marca"><span class="logo"><svg viewBox="0 0 32 32"><g fill="currentColor"><ellipse cx="16" cy="20" rx="6" ry="5"/><circle cx="9" cy="13" r="2.6"/><circle cx="13.5" cy="9" r="2.6"/><circle cx="18.5" cy="9" r="2.6"/><circle cx="23" cy="13" r="2.6"/></g></svg></span>
+        <div><b>Spec Kit <span>Studio</span></b><small id="splashProjeto"></small></div></div>
+      <div id="splashPalco" class="splash-palco"></div>
+      <div class="splash-legenda">
+        <span id="splashFase" class="chip-fase"></span>
+        <p id="splashTexto"></p>
+      </div>
+      <ol id="splashPassos" class="splash-passos" aria-hidden="true"></ol>
+      <div class="splash-acoes">
+        <span id="splashDica" class="splash-dica">Clique em qualquer lugar para ouvir o Charlinho</span>
+        <button class="botao" id="splashPular">Pular apresentação</button>
+        <button class="botao primario" id="splashEntrar" hidden>Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dockerOverlay" class="docker-overlay" hidden>
+    <div class="docker-cartao" role="dialog" aria-labelledby="dockerTitulo">
+      <header>
+        <div><b id="dockerTitulo">Containers</b><small id="dockerSub"></small></div>
+        <span id="dockerEstado" class="estado"></span>
+        <button class="fechar" id="dockerFechar" aria-label="Fechar">×</button>
+      </header>
+      <div id="dockerPalco" class="docker-palco"></div>
+      <ul id="dockerServicos" class="docker-servicos"></ul>
+      <details id="dockerDetalhesLog"><summary>Saída do docker compose</summary><pre id="dockerLog"></pre></details>
+      <footer>
+        <span id="dockerMensagem" class="docker-mensagem"></span>
+        <button class="botao" id="dockerParar">■ Parar</button>
+        <button class="botao primario" id="dockerSubir">▲ Subir containers</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="aviso" class="aviso" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
